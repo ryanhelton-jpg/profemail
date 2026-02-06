@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfEmail — Professional Emails to Professors in 2 Seconds</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .copy-success { animation: pulse 0.3s ease-in-out; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen">
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">📧 ProfEmail</h1>
+            <p class="text-xl text-gray-600">Professional emails to professors in 2 seconds</p>
+            <p class="text-sm text-indigo-600 mt-2">
+                No more anxiety. No more "is this too informal?" Just copy & send.
+            </p>
+        </div>
+
+        <!-- Scenario Selection -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <label class="block text-lg font-semibold mb-3">What do you need to email about?</label>
+            <div class="grid grid-cols-2 gap-3" id="scenarioGrid">
+                <button onclick="selectScenario('missed-class')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">🏠</div>
+                    <div class="font-medium">Missed Class</div>
+                    <div class="text-sm text-gray-500">Notify about absence</div>
+                </button>
+                <button onclick="selectScenario('extension')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">⏰</div>
+                    <div class="font-medium">Request Extension</div>
+                    <div class="text-sm text-gray-500">Need more time</div>
+                </button>
+                <button onclick="selectScenario('office-hours')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">🗓️</div>
+                    <div class="font-medium">Office Hours</div>
+                    <div class="text-sm text-gray-500">Schedule a meeting</div>
+                </button>
+                <button onclick="selectScenario('grade-question')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">📊</div>
+                    <div class="font-medium">Grade Question</div>
+                    <div class="text-sm text-gray-500">Ask about a grade</div>
+                </button>
+                <button onclick="selectScenario('recommendation')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">📝</div>
+                    <div class="font-medium">Recommendation</div>
+                    <div class="text-sm text-gray-500">Request a letter</div>
+                </button>
+                <button onclick="selectScenario('clarification')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">❓</div>
+                    <div class="font-medium">Clarification</div>
+                    <div class="text-sm text-gray-500">Ask about assignment</div>
+                </button>
+                <button onclick="selectScenario('thank-you')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">🙏</div>
+                    <div class="font-medium">Thank You</div>
+                    <div class="text-sm text-gray-500">Show appreciation</div>
+                </button>
+                <button onclick="selectScenario('introduce')" class="scenario-btn p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+                    <div class="text-2xl mb-1">👋</div>
+                    <div class="font-medium">Introduction</div>
+                    <div class="text-sm text-gray-500">Introduce yourself</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Form Fields (dynamic) -->
+        <div id="formSection" class="bg-white rounded-xl shadow-lg p-6 mb-6 hidden">
+            <h2 class="text-lg font-semibold mb-4" id="formTitle">Fill in the details</h2>
+            <div id="formFields" class="space-y-4">
+                <!-- Dynamic fields inserted here -->
+            </div>
+            <button onclick="generateEmail()" class="mt-6 w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                ✨ Generate Email
+            </button>
+        </div>
+
+        <!-- Generated Email -->
+        <div id="emailSection" class="bg-white rounded-xl shadow-lg p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">Your Email</h2>
+                <button onclick="copyEmail()" id="copyBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm font-medium">
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-1">Subject Line:</label>
+                <div id="subjectLine" class="p-3 bg-gray-50 rounded-lg font-mono text-sm border"></div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-500 mb-1">Email Body:</label>
+                <div id="emailBody" class="p-4 bg-gray-50 rounded-lg whitespace-pre-wrap font-mono text-sm border min-h-[200px]"></div>
+            </div>
+
+            <div class="mt-6 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
+                <p class="text-sm text-indigo-800">
+                    <strong>Pro tips:</strong> Use your school email • Send during business hours • Give at least 24-48h for a response
+                </p>
+            </div>
+
+            <button onclick="startOver()" class="mt-4 w-full py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition">
+                ← Generate Another Email
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            <p>Built for anxious students everywhere. Free forever.</p>
+            <p class="mt-1">You've got this. Just copy, paste, and send. 💪</p>
+        </div>
+    </div>
+
+    <script>
+        let currentScenario = null;
+
+        const scenarios = {
+            'missed-class': {
+                title: 'Notify About Missed Class',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'date', label: 'Date Missed', placeholder: 'Monday, February 5th' },
+                    { id: 'reason', label: 'Reason (brief)', placeholder: 'illness / family emergency / medical appointment', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `${d.className}: Absence on ${d.date}`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. I am writing to inform you that I was unable to attend ${d.className} on ${d.date} due to ${d.reason}.
+
+I understand the importance of class attendance and wanted to reach out promptly. I have already reviewed the syllabus for any materials covered and will obtain notes from a classmate.
+
+Could you please let me know if there were any important announcements or if there is anything I should be aware of from the missed session?
+
+Thank you for your understanding.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'extension': {
+                title: 'Request an Extension',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'assignment', label: 'Assignment Name', placeholder: 'Research Paper / Final Project' },
+                    { id: 'currentDeadline', label: 'Current Deadline', placeholder: 'Friday, February 9th' },
+                    { id: 'requestedDeadline', label: 'Requested New Deadline', placeholder: 'Monday, February 12th' },
+                    { id: 'reason', label: 'Reason', placeholder: 'unexpected circumstances / heavy workload / personal matter', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `${d.className}: Extension Request for ${d.assignment}`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. I am writing to respectfully request a brief extension on the ${d.assignment}, currently due on ${d.currentDeadline}.
+
+Due to ${d.reason}, I am finding it difficult to complete the assignment to the standard I know I am capable of by the original deadline. I am committed to producing quality work and believe a short extension would allow me to do so.
+
+If possible, I would greatly appreciate an extension until ${d.requestedDeadline}. I completely understand if this is not possible and will do my best to submit on time regardless.
+
+Thank you for considering my request. I appreciate your understanding.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'office-hours': {
+                title: 'Schedule Office Hours',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'topic', label: 'What do you want to discuss?', placeholder: 'course material / career advice / research opportunities', type: 'textarea' },
+                    { id: 'availability', label: 'Your Availability', placeholder: 'Tuesday 2-4pm, Thursday after 3pm' }
+                ],
+                generate: (d) => ({
+                    subject: `${d.className}: Office Hours Appointment Request`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. I am a student in your ${d.className} class, and I was hoping to schedule a time to meet with you during office hours.
+
+I would like to discuss ${d.topic}.
+
+I am generally available ${d.availability}, but I am happy to adjust my schedule to accommodate yours. Please let me know what times work best for you.
+
+Thank you for your time, and I look forward to meeting with you.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'grade-question': {
+                title: 'Ask About a Grade',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'assignment', label: 'Assignment/Exam Name', placeholder: 'Midterm Exam / Essay 2' },
+                    { id: 'question', label: 'Your specific question', placeholder: 'I would like to understand where I lost points on question 3...', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `${d.className}: Question About ${d.assignment} Grade`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. I am writing regarding my grade on the recent ${d.assignment} in ${d.className}.
+
+${d.question}
+
+I am committed to improving my understanding of the material and would appreciate any feedback you could provide. If it would be helpful, I would be happy to discuss this during your office hours.
+
+Thank you for your time and guidance.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'recommendation': {
+                title: 'Request a Recommendation Letter',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class(es) Taken With Them', placeholder: 'PSY 101 and PSY 201' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'purpose', label: 'What is the letter for?', placeholder: 'graduate school application / internship / scholarship' },
+                    { id: 'deadline', label: 'Deadline for Letter', placeholder: 'March 15th' },
+                    { id: 'details', label: 'Any relevant details about you', placeholder: 'GPA, relevant projects, why you chose them...', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `Recommendation Letter Request for ${d.purpose}`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. My name is ${d.yourName}, and I had the pleasure of taking ${d.className} with you. I am reaching out to ask if you would be willing to write a letter of recommendation on my behalf for ${d.purpose}.
+
+${d.details}
+
+The deadline for the letter is ${d.deadline}. I completely understand if your schedule does not permit you to write this letter, and I appreciate you considering my request regardless.
+
+If you are able to write the letter, I would be happy to provide any additional materials, such as my resume, transcript, or personal statement, to assist you.
+
+Thank you so much for your time and for the impact you have had on my academic journey.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'clarification': {
+                title: 'Ask for Clarification',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'assignment', label: 'Assignment/Topic', placeholder: 'the research paper / Chapter 5 concepts' },
+                    { id: 'question', label: 'Your specific question', placeholder: 'I am unsure about the citation format required...', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `${d.className}: Question About ${d.assignment}`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. I am a student in your ${d.className} class, and I had a question about ${d.assignment}.
+
+${d.question}
+
+I have reviewed the syllabus and course materials but wanted to confirm my understanding. I appreciate any clarification you can provide.
+
+Thank you for your time.
+
+Best regards,
+${d.yourName}`
+                })
+            },
+            'thank-you': {
+                title: 'Send a Thank You',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class Name (optional)', placeholder: 'Introduction to Psychology' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'reason', label: 'What are you thanking them for?', placeholder: 'their guidance this semester / writing my recommendation / meeting with me...', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `Thank You${d.className ? ` - ${d.className}` : ''}`,
+                    body: `Dear Professor ${d.profName},
+
+I wanted to take a moment to express my sincere gratitude for ${d.reason}.
+
+Your support and guidance have made a meaningful difference, and I truly appreciate the time and effort you invest in your students.
+
+Thank you again for everything.
+
+With appreciation,
+${d.yourName}`
+                })
+            },
+            'introduce': {
+                title: 'Introduce Yourself',
+                fields: [
+                    { id: 'profName', label: "Professor's Name", placeholder: 'Dr. Smith' },
+                    { id: 'className', label: 'Class You\'re Taking', placeholder: 'Introduction to Psychology (Section 2)' },
+                    { id: 'yourName', label: 'Your Name', placeholder: 'Alex Johnson' },
+                    { id: 'year', label: 'Year/Major', placeholder: 'Sophomore, Psychology major' },
+                    { id: 'interest', label: 'Why are you interested in this class?', placeholder: 'I am particularly interested in cognitive psychology...', type: 'textarea' }
+                ],
+                generate: (d) => ({
+                    subject: `Introduction - ${d.className}`,
+                    body: `Dear Professor ${d.profName},
+
+I hope this email finds you well. My name is ${d.yourName}, and I am a ${d.year} enrolled in your ${d.className} class this semester.
+
+I wanted to introduce myself and share that ${d.interest}
+
+I am looking forward to the course and am excited to learn from you. Please let me know if there is anything I should do to prepare or any recommended readings before we begin.
+
+Thank you, and I look forward to the semester ahead.
+
+Best regards,
+${d.yourName}`
+                })
+            }
+        };
+
+        function selectScenario(scenario) {
+            currentScenario = scenario;
+            const config = scenarios[scenario];
+            
+            // Highlight selected
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50');
+                btn.classList.add('border-gray-200');
+            });
+            event.target.closest('.scenario-btn').classList.remove('border-gray-200');
+            event.target.closest('.scenario-btn').classList.add('border-indigo-500', 'bg-indigo-50');
+            
+            // Build form
+            document.getElementById('formTitle').textContent = config.title;
+            document.getElementById('formFields').innerHTML = config.fields.map(field => `
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">${field.label}</label>
+                    ${field.type === 'textarea' 
+                        ? `<textarea id="${field.id}" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="${field.placeholder}"></textarea>`
+                        : `<input type="text" id="${field.id}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="${field.placeholder}">`
+                    }
+                </div>
+            `).join('');
+            
+            document.getElementById('formSection').classList.remove('hidden');
+            document.getElementById('emailSection').classList.add('hidden');
+            document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateEmail() {
+            const config = scenarios[currentScenario];
+            const data = {};
+            
+            config.fields.forEach(field => {
+                data[field.id] = document.getElementById(field.id).value || field.placeholder;
+            });
+            
+            const email = config.generate(data);
+            
+            document.getElementById('subjectLine').textContent = email.subject;
+            document.getElementById('emailBody').textContent = email.body;
+            document.getElementById('emailSection').classList.remove('hidden');
+            document.getElementById('emailSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyEmail() {
+            const subject = document.getElementById('subjectLine').textContent;
+            const body = document.getElementById('emailBody').textContent;
+            const fullEmail = `Subject: ${subject}\n\n${body}`;
+            
+            navigator.clipboard.writeText(fullEmail).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copy-success');
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy to Clipboard';
+                    btn.classList.remove('copy-success');
+                }, 2000);
+            });
+        }
+
+        function startOver() {
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('emailSection').classList.add('hidden');
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50');
+                btn.classList.add('border-gray-200');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
